@@ -1,0 +1,25 @@
+name: APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Dosya kontrolu
+        run: |
+          grep -q '^#SON1' kur1.sh || { echo "::error::kur1.sh yok veya eksik"; exit 1; }
+          grep -q '^#SON2' kur2.sh || { echo "::error::kur2.sh yok veya eksik"; exit 1; }
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '8.9'
+      - run: bash kur1.sh && bash kur2.sh
+      - run: gradle :app:assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v6
+        with:
+          name: AtomicJarvis-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
